@@ -1,67 +1,79 @@
 // ILISI Wallet - page de connexion
 
 
-const inputEmail = document.querySelector("#email");
-const inputMdp = document.querySelector("#mdp");
-const btnConnexion = document.querySelector("#btn-connexion");
-const btnAfficherMdp = document.querySelector("#btn-afficher-mdp");
-const zoneErreur = document.querySelector("#message-erreur");
-const lienInscription = document.querySelector("#lien-inscription");
+let input_email = document.querySelector("#email");
+let input_mdp = document.querySelector("#mdp");
+let btn_connexion = document.querySelector("#btn-connexion");
+let lien_inscription = document.querySelector("#lien-inscription");
+let zone_erreur = document.querySelector("#message-erreur");
+let titre = document.querySelector("h1");
 
 
-const clientParDefaut = {
+let client = {
     email: "zakaria@ilsi.ma",
-    mdp: "123456",
-    nom: "Zakaria"
+    mdp: "123456"
 };
 
 
-if (btnAfficherMdp) {
-    btnAfficherMdp.addEventListener("click", function () {
-        if (inputMdp.type === "password") {
-            inputMdp.type = "text";
-            btnAfficherMdp.textContent = "Masquer";
-        } else {
-            inputMdp.type = "password";
-            btnAfficherMdp.textContent = "Afficher";
-        }
-    });
-}
+let mode_connexion = true;
 
 
-btnConnexion.addEventListener("click", tenterConnexion);
-
-function tenterConnexion() {
-    const emailSaisi = inputEmail.value.trim();
-    const mdpSaisi = inputMdp.value.trim();
-
-  
-    zoneErreur.textContent = "";
-
-    
-    if (emailSaisi === "" || mdpSaisi === "") {
-        zoneErreur.textContent = "Veuillez remplir tous les champs.";
-        return;
-    }
-
-    
-    if (emailSaisi === clientParDefaut.email && mdpSaisi === clientParDefaut.mdp) {
-        
-        sessionStorage.setItem("utilisateurConnecte", JSON.stringify({
-            nom: clientParDefaut.nom,
-            email: clientParDefaut.email
-        }));
+lien_inscription.addEventListener("click", function(e) {
+    e.preventDefault(); 
+    if (mode_connexion == true) {
+        mode_connexion = false;
+        titre.textContent = "Créer un compte";
+        btn_connexion.textContent = "S'inscrire";
+        lien_inscription.textContent = "Déjà un compte ? Se connecter";
         
         
-        window.location.href = "accueil.html";
+        input_email.value = "";
+        input_mdp.value = "";
+        zone_erreur.textContent = "";
     } else {
-        zoneErreur.textContent = "Adresse e-mail ou mot de passe incorrect.";
+       
+        mode_connexion = true;
+        titre.textContent = "Connexion";
+        btn_connexion.textContent = "Se connecter";
+        lien_inscription.textContent = "Créer un compte";
+        zone_erreur.textContent = "";
     }
-}
+});
 
-if (lienInscription) {
-    lienInscription.addEventListener("click", function (e) {
-        e.preventDefault();
-        alert("Fonctionnalité d'inscription : Vous pouvez vous connecter directement avec l'identifiant demo : zakaria@ilsi.ma / 123456");
-    });
-}
+
+btn_connexion.addEventListener("click", function() {
+    let email = input_email.value;
+    let mdp = input_mdp.value;
+
+    if (mode_connexion == true) {
+        
+        if (email == client.email && mdp == client.mdp) {
+            window.location.href = "accueil.html";
+        } else {
+            zone_erreur.textContent = "Adresse e-mail ou mot de passe incorrect.";
+        }
+
+    } else {
+        
+        if (email != "" && mdp != "") {
+            
+            client.email = email;
+            client.mdp = mdp;
+
+            alert("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
+
+           
+            mode_connexion = true;
+            titre.textContent = "Connexion";
+            btn_connexion.textContent = "Se connecter";
+            lien_inscription.textContent = "Créer un compte";
+            
+           
+            input_email.value = email;
+            input_mdp.value = "";
+            zone_erreur.textContent = "";
+        } else {
+            zone_erreur.textContent = "Veuillez remplir les deux champs.";
+        }
+    }
+});
